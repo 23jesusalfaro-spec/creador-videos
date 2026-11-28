@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#05060a}
+  canvas{display:block}
+  .vig{position:fixed;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.75) 100%)}
+  .titulo{position:fixed;left:0;right:0;bottom:11%;text-align:center;color:#fff;
+    font:700 56px/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:.35em;
+    text-shadow:0 0 30px rgba(255,120,40,.7);opacity:0;
+    animation:in 1.6s cubic-bezier(.2,.8,.2,1) .8s forwards}
+  .sub{font-weight:300;font-size:18px;letter-spacing:.6em;margin-top:18px;opacity:.7}
+  @keyframes in{from{opacity:0;transform:translateY(30px);filter:blur(12px)}
+                to{opacity:1;transform:none;filter:blur(0)}}
+</style>
+</head>
+<body>
+<script src="three.min.js"></script>
+<div class="vig"></div>
+<div class="titulo">TU TÍTULO<div class="sub">ULTRA PRO · 3D</div></div>
+<script>
+const W = innerWidth, H = innerHeight;
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(devicePixelRatio);
+renderer.setSize(W, H);
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x05060a);
+scene.fog = new THREE.Fog(0x05060a, 10, 28);
+
+const camera = new THREE.PerspectiveCamera(42, W / H, 0.1, 100);
+
+// Entorno procedural (softboxes) para reflejos realistas
+(function () {
+  const c = document.createElement("canvas"); c.width = 1024; c.height = 512;
+  const x = c.getContext("2d");
+  const g = x.createLinearGradient(0, 0, 0, 512);
+  g.addColorStop(0, "#1b2340"); g.addColorStop(.5, "#0b0e1a"); g.addColorStop(1, "#020308");
+  x.fillStyle = g; x.fillRect(0, 0, 1024, 512);
+  x.shadowBlur = 60;
+  const box = (px, py, w, h, col) => { x.shadowColor = col; x.fillStyle = col; x.fillRect(px, py, w, h); };
+  box(150, 70, 220, 90, "#ffffff");
+  box(620, 50, 260, 70, "#ffd9b0");
+  box(420, 200, 90, 160, "#7fb0ff");
+  box(900, 180, 70, 140, "#ff7a3c");
+  const tex = new THREE.CanvasTexture(c);
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  tex.encoding = THREE.sRGBEncoding;
+  const pm = new THREE.PMREMGenerator(renderer);
+  scene.environment = pm.fromEquirectangular(tex).texture;
+})();
+
+// Luces
+const key = new THREE.DirectionalLight(0xffffff, 2.2);
+key.position.set(5, 9, 6); key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.camera.left = -8; key.shadow.camera.right = 8;
+key.shadow.camera.top = 8; key.shadow.camera.bottom = -8;
+key.shadow.radius = 6; key.shadow.bias = -0.0004;
+scene.add(key);
+const rim1 = new THREE.PointLight(0xff6a2a, 40, 20); rim1.position.set(-5, 3, -4); scene.add(rim1);
+const rim2 = new THREE.PointLight(0x3a7bff, 40, 20); rim2.position.set(5, 2, -5); scene.add(rim2);
+scene.add(new THREE.AmbientLight(0x202840, 0.6));
+
+// Piso
+const piso = new THREE.Mesh(
+  new THREE.CircleGeometry(40, 96),
+  new THREE.MeshStandardMaterial({color:0x0b0c12, roughness:.28, metalness:.85})
+);
+piso.rotation.x = -Math.PI / 2; piso.position.y = -1.6; piso.receiveShadow = true;
+scene.add(piso);
+
+// Objeto principal
+const heroe = new THREE.Mesh(
+  new THREE.TorusKnotGeometry(1.1, 0.36, 320, 56),
+  new THREE.MeshPhysicalMaterial({color:0xff5a1f, metalness:1, roughness:.16,
+    clearcoat:1, clearcoatRoughness:.05, envMapIntensity:1.4})
+);
+heroe.castShadow = true; scene.add(heroe);
+
+// Esferas orbitando
+const cols = [0x2f7bff, 0xf2f2f5, 0x19d3a2];
+const esferas = cols.map((col, i) => {
+  const m = new THREE.Mesh(
+    new THREE.SphereGeometry(0.32, 64, 64),
+    new THREE.MeshPhysicalMaterial({color:col, metalness:.9, roughness:.12, clearcoat:1})
+  );
+  m.castShadow = true; scene.add(m); return m;
+});
+
+let t0 = null;
+function frame(now) {
+  if (t0 === null) t0 = now;
+  const t = (now - t0) / 1000;
+
+  heroe.rotation.x = t * 0.5;
+  heroe.rotation.y = t * 0.8;
+  heroe.position.y = Math.sin(t * 1.2) * 0.15;
+
+  esferas.forEach((e, i) => {
+    const a = t * 0.9 + i * (Math.PI * 2 / 3);
+    e.position.set(Math.cos(a) * 2.9, Math.sin(t * 1.5 + i) * 0.5 - 0.6, Math.sin(a) * 2.9);
+  });
+
+  const ang = t * 0.28 + 0.6;
+  camera.position.set(Math.cos(ang) * 7.2, 2.2 + Math.sin(t * 0.4) * 0.5, Math.sin(ang) * 7.2);
+  camera.lookAt(0, -0.1, 0);
+
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

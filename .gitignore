@@ -1,0 +1,12 @@
+.venv/
+trabajos/
+__pycache__/
+*.bak*
+*.mp4
+*.png
+# archivos personales (sacalos de acá si querés publicarlos como ejemplos)
+riqueza.html
+rita.html
+prueba.html
+html_to_video_gui.py
+dividor de video/

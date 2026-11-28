@@ -1,0 +1,10 @@
+Copyright (c) 2026 [TU NOMBRE]. Todos los derechos reservados.
+
+Se permite usar este programa para uso personal. Queda prohibido copiar,
+redistribuir, vender o publicar este programa, o partes de él, sin permiso
+escrito del autor.
+
+(Texto provisorio: antes de vender o publicar, revisalo con un abogado.)
+
+Este programa usa componentes de terceros con sus propias licencias:
+Three.js (MIT), Flask (BSD), Playwright (Apache-2.0).
