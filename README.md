@@ -39,3 +39,7 @@ Mientras lo uses, no cierres la ventana negra (terminal).
 
 ## Licencia
 Ver `LICENSE.txt`.
+
+## Descargar
+
+[Descargar ZIP](https://github.com/23jesusalfaro-spec/creador-videos/archive/refs/heads/master.zip)

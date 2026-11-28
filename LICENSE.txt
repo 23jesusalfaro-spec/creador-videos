@@ -1,4 +1,4 @@
-Copyright (c) 2026 [TU NOMBRE]. Todos los derechos reservados.
+Copyright (c) 2026 alex. Todos los derechos reservados.
 
 Se permite usar este programa para uso personal. Queda prohibido copiar,
 redistribuir, vender o publicar este programa, o partes de él, sin permiso
